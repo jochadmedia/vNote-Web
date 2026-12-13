@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ff5a5f">
+<meta name="description" content="vNote for the web — a local-first notebook with rich text, checklists, notebooks, tags, and optional self-hosted sync.">
+<title>vNote</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v5h5"/><path d="M9 12h7M9 16h7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="m7 12 2 2 4-5"/><path d="M15 12h3M15 15h3"/></symbol>
+  <symbol id="i-tasks" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/><path d="m16 15 2 2 3-4"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="m9 4 6 0-1 6 4 4H6l4-4z"/><path d="M12 14v7"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.7L20 8"/><path d="M20 4v4h-4"/><path d="M20 12a8 8 0 0 1-13.7 5.7L4 16"/><path d="M4 20v-4h4"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="m4 12 8-8h8v8l-8 8z"/><circle cx="16" cy="8" r="1.4"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5c3-1 5 0 8 2 3-2 5-3 8-2v14c-3-1-5 0-8 2-3-2-5-3-8-2z"/><path d="M12 7v14"/></symbol>
+  <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M5 14v6h14v-6"/></symbol>
+  <symbol id="i-import" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="m8 11 4 4 4-4"/><path d="M5 14v6h14v-6"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+</svg>
+
+<div id="app" class="app">
+  <aside id="sidebar" class="sidebar" aria-label="Navigation">
+    <div class="brand">
+      <div class="brand-mark"><svg><use href="#i-note"/></svg></div>
+      <div>
+        <div class="brand-name">vNote</div>
+        <div class="brand-sub">web notebook</div>
+      </div>
+      <button class="icon-btn only-mobile" id="sidebarClose" aria-label="Close menu"><svg><use href="#i-close"/></svg></button>
+    </div>
+
+    <button id="newNote" class="new-note"><svg><use href="#i-plus"/></svg> New note</button>
+
+    <nav class="nav" id="nav">
+      <button class="nav-item" data-view="all"><svg><use href="#i-note"/></svg><span>All notes</span><b id="countAll"></b></button>
+      <button class="nav-item" data-view="tasks"><svg><use href="#i-tasks"/></svg><span>Tasks</span><b id="countTasks"></b></button>
+      <button class="nav-item" data-view="trash"><svg><use href="#i-trash"/></svg><span>Trash</span><b id="countTrash"></b></button>
+    </nav>
+
+    <div class="side-head">
+      <span>Notebooks</span>
+      <button id="addNotebook" class="mini-btn" title="New notebook" aria-label="New notebook"><svg><use href="#i-plus"/></svg></button>
+    </div>
+    <div id="notebooks" class="notebooks"></div>
+
+    <div class="side-head"><span>Tags</span></div>
+    <div id="tagCloud" class="tag-cloud"></div>
+
+    <div class="side-foot">
+      <button id="openSync" class="side-action"><svg><use href="#i-sync"/></svg><span id="syncLabel">Sync &amp; settings</span></button>
+      <div class="side-links">
+        <button id="importFile" class="link-btn"><svg><use href="#i-import"/></svg> Import</button>
+        <button id="exportBackup" class="link-btn"><svg><use href="#i-export"/></svg> Backup</button>
+      </div>
+    </div>
+  </aside>
+
+  <div id="scrim" class="scrim"></div>
+
+  <section class="list-pane" aria-label="Notes">
+    <header class="pane-head">
+      <button class="icon-btn only-mobile" id="openSidebar" aria-label="Open menu"><svg><use href="#i-menu"/></svg></button>
+      <div class="pane-title-wrap">
+        <h1 id="viewTitle">All notes</h1>
+        <div id="viewSub" class="pane-sub"></div>
+      </div>
+      <button id="newNoteTop" class="icon-btn accent" title="New note" aria-label="New note"><svg><use href="#i-plus"/></svg></button>
+    </header>
+    <div class="search-wrap">
+      <svg><use href="#i-search"/></svg>
+      <input id="search" type="search" placeholder="Search notes, tags, tasks" autocomplete="off" aria-label="Search notes">
+      <kbd class="only-desktop">/</kbd>
+    </div>
+    <div id="noteList" class="note-list" role="list"></div>
+    <div id="emptyList" class="empty" hidden>
+      <div class="empty-art"><svg><use href="#i-note"/></svg></div>
+      <h2>Nothing here yet</h2>
+      <p>Create a note or import a Markdown file.</p>
+      <button class="btn primary" data-action="new">New note</button>
+    </div>
+  </section>
+
+  <main id="editorPane" class="editor-pane" aria-label="Editor">
+    <div id="noSelection" class="empty editor-empty">
+      <div class="empty-art"><svg><use href="#i-bolt"/></svg></div>
+      <h2>Your notes, on every screen</h2>
+      <p>Local-first, offline-ready. Pick a note or start a new one.</p>
+      <div class="empty-actions">
+        <button class="btn primary" data-action="new">New note</button>
+        <button class="btn" data-action="new-checklist">New checklist</button>
+      </div>
+      <p class="tiny">Tip: paste Markdown into the editor — it is converted automatically.</p>
+    </div>
+
+    <article id="editor" class="editor" hidden>
+      <header class="editor-top">
+        <button class="icon-btn only-mobile" id="editorBack" aria-label="Back to list"><svg><use href="#i-back"/></svg></button>
+        <button id="notebookChip" class="chip-btn"><svg><use href="#i-book"/></svg><span id="notebookChipText">Notebook</span></button>
+        <span id="saveState" class="save-state" aria-live="polite"></span>
+        <div class="editor-actions">
+          <button id="pinBtn" class="icon-btn" title="Pin note" aria-label="Pin note"><svg><use href="#i-pin"/></svg></button>
+          <button id="colorBtn" class="color-btn" title="Note colour" aria-label="Note colour"><span id="colorDot"></span></button>
+          <button id="moreBtn" class="icon-btn" title="More actions" aria-label="More actions"><svg><use href="#i-dots"/></svg></button>
+        </div>
+      </header>
+
+      <input id="noteTitle" class="note-title" placeholder="Title" aria-label="Note title" autocomplete="off">
+      <div id="noteMeta" class="note-meta"></div>
+
+      <div id="formatBar" class="format-bar" role="toolbar" aria-label="Formatting">
+        <button data-cmd="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+        <button data-cmd="italic" title="Italic (Ctrl+I)"><i>I</i></button>
+        <button data-cmd="underline" title="Underline (Ctrl+U)"><u>U</u></button>
+        <button data-cmd="strikeThrough" title="Strikethrough"><s>S</s></button>
+        <span class="bar-sep"></span>
+        <button data-block="h1" title="Heading 1">H1</button>
+        <button data-block="h2" title="Heading 2">H2</button>
+        <button data-block="h3" title="Heading 3">H3</button>
+        <button data-cmd="formatBlock" data-value="p" title="Body text">P</button>
+        <span class="bar-sep"></span>
+        <button data-cmd="insertUnorderedList" title="Bullet list">•</button>
+        <button data-cmd="insertOrderedList" title="Numbered list">1.</button>
+        <button data-cmd="code" title="Inline code"><code>&lt;/&gt;</code></button>
+        <button data-cmd="link" title="Link">Link</button>
+        <span class="bar-sep"></span>
+        <button data-cmd="removeFormat" title="Clear formatting">Clear</button>
+      </div>
+
+      <div id="content" class="content" contenteditable="true" spellcheck="true" aria-label="Note body"></div>
+
+      <div id="checklist" class="checklist" hidden>
+        <div id="checkItems" class="check-items"></div>
+        <button id="addCheck" class="add-check"><svg><use href="#i-plus"/></svg> Add item</button>
+      </div>
+
+      <div class="tags-row">
+        <svg><use href="#i-tag"/></svg>
+        <div id="noteTags" class="note-tags"></div>
+        <button id="addTag" class="mini-btn" title="Add tag"><svg><use href="#i-plus"/></svg></button>
+      </div>
+
+      <footer class="editor-foot">
+        <span id="wordCount" class="tiny"></span>
+        <div class="foot-actions">
+          <button id="exportNote" class="link-btn"><svg><use href="#i-export"/></svg> Export</button>
+          <button id="trashNote" class="link-btn danger"><svg><use href="#i-trash"/></svg> <span id="trashLabel">Trash</span></button>
+        </div>
+      </footer>
+    </article>
+  </main>
+</div>
+
+<div id="popover" class="popover" hidden></div>
+
+<dialog id="modal" class="modal">
+  <form method="dialog" class="modal-card" id="modalForm">
+    <header class="modal-head">
+      <h2 id="modalTitle">Settings</h2>
+      <button value="cancel" class="icon-btn" aria-label="Close"><svg><use href="#i-close"/></svg></button>
+    </header>
+    <div id="modalBody" class="modal-body"></div>
+    <footer id="modalFoot" class="modal-foot"></footer>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<input id="hiddenFile" type="file" accept=".md,.markdown,.txt,.json,text/markdown,text/plain,application/json" multiple hidden>
+
+<script src="assets/text.js"></script>
+<script src="assets/store.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

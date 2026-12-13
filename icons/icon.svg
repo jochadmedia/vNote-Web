@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="vNote">
+  <rect width="512" height="512" rx="112" fill="#ff5a5f"/>
+  <rect x="123" y="113" width="238" height="286" rx="34" fill="#ffffff"/>
+  <rect x="164" y="171" width="156" height="24" rx="12" fill="#ff5a5f"/>
+  <rect x="164" y="219" width="156" height="24" rx="12" fill="#ff5a5f" opacity=".55"/>
+  <path d="M176 305l51 51 104-110" fill="none" stroke="#ff5a5f" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
